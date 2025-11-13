@@ -1,0 +1,306 @@
+package parking_project;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
+class CarModel {
+    String make;
+    String model;
+    int year;
+    double price;
+public CarModel(String make, String model, int year, double price) {
+        this.make = make;
+        this.model = model;
+        this.year = year;
+        this.price = price;
+    }
+  public Object[] toArray() {
+        return new Object[]{make, model, year, String.format("$%,.2f", price)};
+    }
+}
+
+package parking_project;
+public class TestDriveBooking {
+   String customerName;
+    String carModel;
+    String date;
+    String time;
+  public TestDriveBooking(String customerName, String carModel, String date, String time) {
+        this.customerName = customerName;
+        this.carModel = carModel;
+        this.date = date;
+        this.time = time;
+    }
+    public Object[] toArray() {
+        return new Object[]{customerName, carModel, date, time};
+    }
+}
+package parking_project;
+public class CarSale {
+    String customerName;
+    String carModel;
+    double salePrice;
+    String date;
+  public CarSale(String customerName, String carModel, double salePrice, String date) {
+        this.customerName = customerName;
+        this.carModel = carModel;
+        this.salePrice = salePrice;
+        this.date = date;
+    }
+ public Object[] toArray() {
+        return new Object[]{customerName, carModel, String.format("$%,.2f", salePrice), date};
+    }
+}
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.table.DefaultTableModel;
+public class CarDealershipManager extends JFrame {
+private final List<CarModel> carInventory = new ArrayList<>();
+  private final List<TestDriveBooking> bookings = new ArrayList<>();
+  private final List<CarSale> sales = new ArrayList<>();
+  private final DefaultTableModel inventoryTableModel;
+   private final DefaultTableModel bookingsTableModel;
+   private final DefaultTableModel salesTableModel;
+
+    public CarDealershipManager() {
+        super("Car Dealership Manager");
+        inventoryTableModel = new DefaultTableModel(new Object[]{"Make", "Model", "Year", "Price"}, 0);
+        bookingsTableModel = new DefaultTableModel(new Object[]{"Customer Name", "Car Model", "Date", "Time"}, 0);
+        salesTableModel = new DefaultTableModel(new Object[]{"Customer", "Car Model", "Sale Price", "Date"}, 0);
+
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800, 600);
+        setLayout(new BorderLayout());
+
+        JTabbedPane tabbedPane = new JTabbedPane();
+        tabbedPane.setFont(new Font("SansSerif", Font.BOLD, 14));
+
+        tabbedPane.addTab("Inventory", createInventoryPanel());
+        tabbedPane.addTab("Test Drive Bookings", createBookingPanel());
+        tabbedPane.addTab("Sales Records", createSalesPanel());
+
+        add(tabbedPane, BorderLayout.CENTER);
+        addInitialData();
+
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
+    private void addInitialData() {
+        CarModel car1 = new CarModel("Honda", "Civic", 2024, 25000.00);
+        CarModel car2 = new CarModel("Tesla", "Model 3", 2023, 45000.00);
+        CarModel car3 = new CarModel("Ford", "Mustang", 2022, 58000.00);
+
+        carInventory.add(car1);
+        carInventory.add(car2);
+        carInventory.add(car3);
+
+        bookings.add(new TestDriveBooking("Alice Smith", "Tesla Model 3", "2025-10-25", "10:00 AM"));
+        sales.add(new CarSale("Bob Johnson", "Honda Civic", 24500.00, "2025-09-01"));
+
+        inventoryTableModel.addRow(car1.toArray());
+        inventoryTableModel.addRow(car2.toArray());
+        inventoryTableModel.addRow(car3.toArray());
+        bookingsTableModel.addRow(bookings.get(0).toArray());
+        salesTableModel.addRow(sales.get(0).toArray());
+    }
+
+    private JPanel createInventoryPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JTable inventoryTable = new JTable(inventoryTableModel);
+        inventoryTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        panel.add(new JScrollPane(inventoryTable), BorderLayout.CENTER);
+
+        JPanel form = new JPanel(new GridLayout(5, 2, 10, 5));
+        JTextField makeField = new JTextField();
+        JTextField modelField = new JTextField();
+        JTextField yearField = new JTextField();
+        JTextField priceField = new JTextField();
+        JButton addButton = new JButton("Add New Car Model");
+        addButton.setBackground(new Color(60, 179, 113));
+        addButton.setForeground(Color.WHITE);
+
+        form.add(new JLabel("Make:"));
+        form.add(makeField);
+        form.add(new JLabel("Model:"));
+        form.add(modelField);
+        form.add(new JLabel("Year:"));
+        form.add(yearField);
+        form.add(new JLabel("Price ($):"));
+        form.add(priceField);
+        form.add(new JLabel(""));
+        form.add(addButton);
+
+        JPanel inputPanel = new JPanel();
+        inputPanel.add(form);
+        panel.add(inputPanel, BorderLayout.SOUTH);
+
+        addButton.addActionListener(e -> {
+            try {
+                String make = makeField.getText().trim();
+                String model = modelField.getText().trim();
+                int year = Integer.parseInt(yearField.getText().trim());
+                double price = Double.parseDouble(priceField.getText().trim());
+
+                if (make.isEmpty() || model.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Make and Model cannot be empty.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                CarModel newCar = new CarModel(make, model, year, price);
+                carInventory.add(newCar);
+                inventoryTableModel.addRow(newCar.toArray());
+
+                makeField.setText("");
+                modelField.setText("");
+                yearField.setText("");
+                priceField.setText("");
+
+                JOptionPane.showMessageDialog(this, "Car added successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Enter valid Year and Price.", "Input Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        return panel;
+    }
+
+    private JPanel createBookingPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JTable bookingsTable = new JTable(bookingsTableModel);
+        bookingsTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        panel.add(new JScrollPane(bookingsTable), BorderLayout.CENTER);
+
+        JPanel form = new JPanel(new GridLayout(5, 2, 10, 5));
+        JTextField nameField = new JTextField();
+        JTextField carModelField = new JTextField();
+        JTextField dateField = new JTextField();
+        JTextField timeField = new JTextField();
+        JButton bookButton = new JButton("Book Test Drive");
+        bookButton.setBackground(new Color(30, 144, 255));
+        bookButton.setForeground(Color.WHITE);
+
+        form.add(new JLabel("Customer Name:"));
+        form.add(nameField);
+        form.add(new JLabel("Car Model:"));
+        form.add(carModelField);
+        form.add(new JLabel("Date (YYYY-MM-DD):"));
+        form.add(dateField);
+        form.add(new JLabel("Time:"));
+        form.add(timeField);
+        form.add(new JLabel(""));
+        form.add(bookButton);
+
+        JPanel inputPanel = new JPanel();
+        inputPanel.add(form);
+        panel.add(inputPanel, BorderLayout.SOUTH);
+
+        bookButton.addActionListener(e -> {
+            String name = nameField.getText().trim();
+            String model = carModelField.getText().trim();
+            String date = dateField.getText().trim();
+            String time = timeField.getText().trim();
+
+            if (name.isEmpty() || model.isEmpty() || date.isEmpty() || time.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "All fields are required.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            TestDriveBooking newBooking = new TestDriveBooking(name, model, date, time);
+            bookings.add(newBooking);
+            bookingsTableModel.addRow(newBooking.toArray());
+
+            nameField.setText("");
+            carModelField.setText("");
+            dateField.setText("");
+            timeField.setText("");
+
+            JOptionPane.showMessageDialog(this, "Test drive booked successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        return panel;
+    }
+
+    private JPanel createSalesPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JTable salesTable = new JTable(salesTableModel);
+        salesTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        panel.add(new JScrollPane(salesTable), BorderLayout.CENTER);
+
+        JPanel form = new JPanel(new GridLayout(5, 2, 10, 5));
+        JTextField nameField = new JTextField();
+        JTextField carModelField = new JTextField();
+        JTextField priceField = new JTextField();
+        JTextField dateField = new JTextField();
+        JButton recordButton = new JButton("Record Sale");
+        recordButton.setBackground(new Color(255, 69, 0));
+        recordButton.setForeground(Color.WHITE);
+
+        form.add(new JLabel("Customer Name:"));
+        form.add(nameField);
+        form.add(new JLabel("Car Model:"));
+        form.add(carModelField);
+        form.add(new JLabel("Sale Price ($):"));
+        form.add(priceField);
+        form.add(new JLabel("Sale Date (YYYY-MM-DD):"));
+        form.add(dateField);
+        form.add(new JLabel(""));
+        form.add(recordButton);
+
+        JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        inputPanel.add(form);
+        panel.add(inputPanel, BorderLayout.SOUTH);
+
+        recordButton.addActionListener(e -> {
+            try {
+                String name = nameField.getText().trim();
+                String model = carModelField.getText().trim();
+                double price = Double.parseDouble(priceField.getText().trim());
+                String date = dateField.getText().trim();
+
+                if (name.isEmpty() || model.isEmpty() || date.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "All fields are required.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                CarSale newSale = new CarSale(name, model, price, date);
+                sales.add(newSale);
+                salesTableModel.addRow(newSale.toArray());
+
+                nameField.setText("");
+                carModelField.setText("");
+                priceField.setText("");
+                dateField.setText("");
+
+                JOptionPane.showMessageDialog(this, "Sale recorded successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Enter a valid sale price.", "Input Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        return panel;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(CarDealershipManager::new);
+    }
+}
+
